@@ -1,0 +1,106 @@
+name: test
+
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions: {}
+
+jobs:
+  check-format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: erlef/setup-beam@v1.24.1
+        with:
+          otp-version: &otp-version "29"
+          gleam-version: "1.19"
+          rebar3-version: "3"
+      - run: gleam deps download
+      - run: gleam format --check src test
+
+  test-erlang:
+    name: Erlang (${{ matrix.os }}, OTP ${{ matrix.otp-version }}, Gleam ${{ matrix.gleam-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: &os [ubuntu-latest, macos-latest, windows-latest]
+        otp-version: ["27", "28", "29"]
+        gleam-version: &gleam-versions ["1.17", "1.18", "1.19"]
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: erlef/setup-beam@v1.24.1
+        with:
+          otp-version: ${{ matrix.otp-version }}
+          gleam-version: ${{ matrix.gleam-version }}
+          rebar3-version: "3"
+      - run: gleam deps download
+      - run: gleam test -- erlang
+
+  test-node:
+    name: Node (${{ matrix.os }}, Node ${{ matrix.node-version }}, Gleam ${{ matrix.gleam-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *os
+        node-version: ["22", "24", "26"]
+        gleam-version: *gleam-versions
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - uses: erlef/setup-beam@v1.24.1
+        with:
+          otp-version: *otp-version
+          gleam-version: ${{ matrix.gleam-version }}
+          rebar3-version: "3"
+      - run: gleam deps download
+      - run: gleam test -- node
+
+  test-deno:
+    name: Deno (${{ matrix.os }}, Gleam ${{ matrix.gleam-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *os
+        gleam-version: *gleam-versions
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: "2.x"
+      - uses: erlef/setup-beam@v1.24.1
+        with:
+          otp-version: *otp-version
+          gleam-version: ${{ matrix.gleam-version }}
+          rebar3-version: "3"
+      - run: gleam deps download
+      - run: gleam test -- deno
+
+  test-bun:
+    name: Bun (${{ matrix.os }}, Gleam ${{ matrix.gleam-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: *os
+        gleam-version: *gleam-versions
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: oven-sh/setup-bun@v2.2.0
+      - uses: erlef/setup-beam@v1.24.1
+        with:
+          otp-version: *otp-version
+          gleam-version: ${{ matrix.gleam-version }}
+          rebar3-version: "3"
+      - run: gleam deps download
+      - run: gleam test -- bun
