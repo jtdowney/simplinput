@@ -5,6 +5,8 @@
 
 Synchronous, cross-target stdin reading for Gleam across Erlang, Node.js, Deno, and Bun.
 
+Requires Erlang/OTP 28+ on the Erlang target.
+
 ```sh
 gleam add simplinput
 ```
