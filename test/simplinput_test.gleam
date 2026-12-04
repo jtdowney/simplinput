@@ -95,6 +95,7 @@ fn cases() -> List(Case) {
     ),
     Case("read_lines", <<"a\rb\r\n\nc\r">>, "OK:3\nL:a\rb\nL:\nL:c\r\n"),
     Case("read_lines", <<"a\r\n\nb\n">>, "OK:3\nL:a\nL:\nL:b\n"),
+    Case("read_lines", <<"\r\n">>, "OK:1\nL:\n"),
     Case("read_line_loop", <<"one\r\ntwo">>, "L:one\nL:two\nEOF\n"),
     Case("fold_lines", <<"x\r\ny">>, "OK:2\nL:x\nL:y\n"),
     Case("read", <<0xff, 0xfe, 0x0a>>, "ERR:NotUtf8\n"),

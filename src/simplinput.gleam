@@ -60,13 +60,30 @@ fn read_bits_loop(acc: List(BitArray)) -> Result(BitArray, InputError) {
 
 /// Reads all remaining lines from stdin until EOF, stripping trailing `\r\n`
 /// or `\n` from each line.
-///
-/// For large inputs, `read()` followed by `string.split` is much faster. Each
-/// line is read separately so no bytes past it are consumed, which keeps mixing
-/// with [`read_chunk`](#read_chunk) safe but costs extra runtime calls per line.
 pub fn read_lines() -> Result(List(String), InputError) {
-  fold_lines(from: [], with: fn(acc, line) { [line, ..acc] })
-  |> result.map(list.reverse)
+  read()
+  |> result.map(split_lines)
+}
+
+fn split_lines(text: String) -> List(String) {
+  case text {
+    "" -> []
+    _ -> split_lines_loop(string.split(text, "\n"), [])
+  }
+}
+
+fn split_lines_loop(parts: List(String), acc: List(String)) -> List(String) {
+  case parts {
+    [] | [""] -> list.reverse(acc)
+    [last] -> list.reverse([last, ..acc])
+    [part, ..rest] -> {
+      let line = case string.ends_with(part, "\r") {
+        True -> string.drop_end(part, 1)
+        False -> part
+      }
+      split_lines_loop(rest, [line, ..acc])
+    }
+  }
 }
 
 /// Reads a single line from stdin up to the next `\n` or EOF, stripping
