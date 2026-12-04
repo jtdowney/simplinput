@@ -2,6 +2,7 @@ name = "simplinput"
 version = "1.0.0"
 description = "Synchronous cross-target stdin reading for Erlang, Node.js, Deno, and Bun"
 licences = ["Apache-2.0"]
+repository = { type = "github", user = "jtdowney", repo = "simplinput" }
 
 [dependencies]
 gleam_stdlib = ">= 1.0.0 and < 2.0.0"
